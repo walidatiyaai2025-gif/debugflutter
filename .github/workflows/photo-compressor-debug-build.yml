@@ -1,0 +1,51 @@
+name: Photo Compressor - Debug APK Build
+on:
+  push:
+    branches:
+      - build/photocompressor-apk-20261130
+    paths:
+      - "photo-compressor/**"
+      - ".github/workflows/photo-compressor-debug-build.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  flutter-android-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.6"
+          channel: stable
+          cache: true
+      - name: Unpack isolated Flutter source
+        run: |
+          node -e 'const fs=require("node:fs");const z=require("node:zlib");fs.writeFileSync("/tmp/photo-compressor.tar",z.brotliDecompressSync(fs.readFileSync("photo-compressor/src.tar.br")));'
+          tar -xf /tmp/photo-compressor.tar -C photo-compressor
+      - name: Bootstrap Flutter Android scaffolding
+        run: bash photo-compressor/scripts/bootstrap_flutter.sh
+      - name: Flutter analyze
+        working-directory: photo-compressor/mobile
+        run: flutter analyze --no-fatal-infos
+      - name: Flutter unit tests
+        working-directory: photo-compressor/mobile
+        run: flutter test
+      - name: Produce installable test APK
+        working-directory: photo-compressor/mobile
+        run: flutter build apk --debug --dart-define=API_BASE_URL=
+      - name: Verify package
+        run: |
+          ls -lh photo-compressor/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          sha256sum photo-compressor/mobile/build/app/outputs/flutter-apk/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhotoCompressor-v0.1.0-Debug-APK
+          path: photo-compressor/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
