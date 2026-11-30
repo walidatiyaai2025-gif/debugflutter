@@ -30,6 +30,8 @@ jobs:
           tar -xf /tmp/photo-compressor.tar -C photo-compressor
       - name: Bootstrap Flutter Android scaffolding
         run: bash photo-compressor/scripts/bootstrap_flutter.sh
+      - name: Use Flutter-supported Gradle 8.14
+        run: sed -i 's/gradle-8\.13-all\.zip/gradle-8.14-all.zip/' photo-compressor/mobile/android/gradle/wrapper/gradle-wrapper.properties
       - name: Remove Flutter-generated template test
         run: rm -f photo-compressor/mobile/test/widget_test.dart
       - name: Flutter analyze
