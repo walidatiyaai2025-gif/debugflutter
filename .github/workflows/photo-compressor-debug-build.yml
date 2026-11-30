@@ -47,6 +47,10 @@ jobs:
               }
           }
           KOTLIN
+      - name: Disable release resource shrinking when code shrinking is off
+        run: |
+          f=photo-compressor/mobile/android/app/build.gradle.kts
+          sed -i '/isMinifyEnabled = false/a\            isShrinkResources = false' "$f"
       - name: Remove Flutter-generated template test
         run: rm -f photo-compressor/mobile/test/widget_test.dart
       - name: Flutter analyze
