@@ -34,6 +34,19 @@ jobs:
         run: sed -i 's/gradle-8\.13-all\.zip/gradle-8.14-all.zip/' photo-compressor/mobile/android/gradle/wrapper/gradle-wrapper.properties
       - name: Use Flutter-supported Kotlin 2.2.20
         run: sed -i 's/version "2.2.0"/version "2.2.20"/' photo-compressor/mobile/android/settings.gradle.kts
+      - name: Modernize Kotlin Gradle DSL
+        run: |
+          f=photo-compressor/mobile/android/app/build.gradle.kts
+          sed -i '1i import java.util.Properties' "$f"
+          sed -i 's/val keyProps = java.util.Properties()/val keyProps = Properties()/' "$f"
+          sed -i '/kotlinOptions { jvmTarget = "17" }/d' "$f"
+          cat >> "$f" <<'KOTLIN'
+          kotlin {
+              compilerOptions {
+                  jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+              }
+          }
+          KOTLIN
       - name: Remove Flutter-generated template test
         run: rm -f photo-compressor/mobile/test/widget_test.dart
       - name: Flutter analyze
