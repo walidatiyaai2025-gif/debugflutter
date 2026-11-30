@@ -30,6 +30,8 @@ jobs:
           tar -xf /tmp/photo-compressor.tar -C photo-compressor
       - name: Bootstrap Flutter Android scaffolding
         run: bash photo-compressor/scripts/bootstrap_flutter.sh
+      - name: Remove Flutter-generated template test
+        run: rm -f photo-compressor/mobile/test/widget_test.dart
       - name: Flutter analyze
         working-directory: photo-compressor/mobile
         run: flutter analyze --no-fatal-infos
