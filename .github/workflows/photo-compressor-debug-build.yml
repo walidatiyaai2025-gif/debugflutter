@@ -32,6 +32,8 @@ jobs:
         run: bash photo-compressor/scripts/bootstrap_flutter.sh
       - name: Use Flutter-supported Gradle 8.14
         run: sed -i 's/gradle-8\.13-all\.zip/gradle-8.14-all.zip/' photo-compressor/mobile/android/gradle/wrapper/gradle-wrapper.properties
+      - name: Use Flutter-supported Kotlin 2.2.20
+        run: sed -i 's/version "2.2.0"/version "2.2.20"/' photo-compressor/mobile/android/settings.gradle.kts
       - name: Remove Flutter-generated template test
         run: rm -f photo-compressor/mobile/test/widget_test.dart
       - name: Flutter analyze
