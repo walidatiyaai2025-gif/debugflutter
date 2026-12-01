@@ -123,7 +123,7 @@ main.write_text(t,encoding="utf-8")
 <style name="LaunchTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
 <item name="android:windowSplashScreenBackground">#0B1F42</item>
 <item name="android:windowSplashScreenAnimatedIcon">@drawable/pixnilo_splash</item>
-<item name="android:postSplashScreenTheme">@style/NormalTheme</item>
+
 </style>
 </resources>
 """,encoding="utf-8")
