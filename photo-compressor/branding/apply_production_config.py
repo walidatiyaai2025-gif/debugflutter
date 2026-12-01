@@ -23,7 +23,7 @@ app.joinpath('google-services.json').write_text(json.dumps(project, indent=2) + 
 def patch(filename, old, new, required=True):
     path = root / filename
     s = path.read_text(encoding='utf-8')
-    if new in s:
+    if new and new in s:
         return
     if old in s:
         path.write_text(s.replace(old, new), encoding='utf-8')
