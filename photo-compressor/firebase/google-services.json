@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "972010244928",
+    "project_id": "pixnilo-production",
+    "storage_bucket": "pixnilo-production.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:972010244928:android:c3cbef3fbcb27ec98308a5",
+        "android_client_info": {
+          "package_name": "com.fiftysols.pixnilo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBhc-lrvmM9u6K72emMEV-jjXgpJdSCnT0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

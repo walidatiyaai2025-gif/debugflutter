@@ -1,9 +1,10 @@
-name: PixNilo - Android Debug APK Build
+name: PixNilo - Android Firebase AdMob Debug APK
 on:
   push:
     branches:
       - build/photocompressor-apk-20261130
       - feat/pixnilo-brand-v0.2.0
+      - feat/pixnilo-firebase-admob-1.0.0
     paths:
       - "photo-compressor/**"
       - ".github/workflows/photo-compressor-debug-build.yml"
@@ -57,6 +58,24 @@ jobs:
           python3 -m venv /tmp/pixnilo-asset-venv
           /tmp/pixnilo-asset-venv/bin/pip -q install Pillow==11.3.0
           /tmp/pixnilo-asset-venv/bin/python photo-compressor/branding/apply_ci_brand.py
+      - name: Apply verified Firebase + AdMob client config
+        run: python3 photo-compressor/branding/apply_production_config.py
+      - name: Verify exact store identity and ad routing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          root=Path('photo-compressor')
+          config=json.loads((root/'mobile/android/app/google-services.json').read_text())
+          assert config['project_info']['project_id']=='pixnilo-production'
+          assert config['client'][0]['client_info']['android_client_info']['package_name']=='com.fiftysols.pixnilo'
+          gradle=(root/'mobile/android/app/build.gradle.kts').read_text()
+          assert 'applicationId = "com.fiftysols.pixnilo"' in gradle
+          assert 'ca-app-pub-3218037275900725~4751750211' in gradle
+          assert 'ca-app-pub-3940256099942544~3347511713' in gradle
+          assert gradle.count('id("com.google.gms.google-services")')==1
+          print('Identity, Firebase and AdMob build-type configuration: OK')
+          PY
       - name: Remove Flutter-generated template test
         run: rm -f photo-compressor/mobile/test/widget_test.dart
       - name: Flutter analyze
@@ -65,14 +84,16 @@ jobs:
       - name: Flutter unit tests
         working-directory: photo-compressor/mobile
         run: flutter test
-      - name: Package inspectable branded Flutter source
+      - name: Package inspectable production-configured Flutter source
         run: |
           cd photo-compressor
-          zip -qr ../PixNilo-v0.2.0-Source.zip mobile/lib mobile/test mobile/assets mobile/pubspec.yaml mobile/android/app/src/main branding docs/store_assets -x "*.DS_Store"
+          parts=(mobile/lib mobile/test mobile/assets mobile/pubspec.yaml mobile/android branding firebase docs/store_assets)
+          for item in backend scripts website; do if [ -e "$item" ]; then parts+=("$item"); fi; done
+          zip -qr ../PixNilo-v1.0.0-Source.zip "${parts[@]}" -x "*/.gradle/*" "*/build/*" "*/local.properties" "*.DS_Store" "*/key.properties" "*.jks"
       - uses: actions/upload-artifact@v4
         with:
-          name: PixNilo-v0.2.0-Source
-          path: PixNilo-v0.2.0-Source.zip
+          name: PixNilo-v1.0.0-Source
+          path: PixNilo-v1.0.0-Source.zip
           if-no-files-found: error
           retention-days: 30
       - name: Produce installable test APK
@@ -84,7 +105,7 @@ jobs:
           sha256sum photo-compressor/mobile/build/app/outputs/flutter-apk/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: PixNilo-v0.2.0-Debug-APK
+          name: PixNilo-v1.0.0-Debug-APK
           path: photo-compressor/mobile/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 30
