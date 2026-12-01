@@ -71,6 +71,18 @@ activity = app / 'src/main/kotlin/com/fiftysols/pixnilo/MainActivity.kt'
 activity.parent.mkdir(parents=True, exist_ok=True)
 activity.write_text('package com.fiftysols.pixnilo\n\nimport io.flutter.embedding.android.FlutterActivity\n\nclass MainActivity : FlutterActivity()\n', encoding='utf-8')
 
+
+# No automatic FCM token or Analytics collection until the user opts in.
+manifest = app / 'src/main/AndroidManifest.xml'
+manifest_xml = manifest.read_text(encoding='utf-8')
+if 'firebase_messaging_auto_init_enabled' not in manifest_xml:
+    needle = '        <meta-data android:name="flutterEmbedding" android:value="2"/>'
+    assert needle in manifest_xml, 'AndroidManifest insertion anchor not found'
+    tags = ('        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false"/>\n'
+            '        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false"/>\n')
+    manifest_xml = manifest_xml.replace(needle, tags + needle)
+    manifest.write_text(manifest_xml, encoding='utf-8')
+
 # Preserve offline-first app and existing four steps; add native Firebase initialization.
 patch('mobile/lib/main.dart', "import 'package:firebase_messaging/firebase_messaging.dart';", "import 'package:firebase_messaging/firebase_messaging.dart';\nimport 'package:firebase_core/firebase_core.dart';")
 patch('mobile/lib/main.dart', '''void main() {
