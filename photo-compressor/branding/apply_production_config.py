@@ -97,6 +97,8 @@ patch('mobile/lib/main.dart', '''void main() {
     debugPrint('Firebase initialization unavailable: $error');
   }''')
 
+patch('mobile/lib/main.dart', "const Text('PixNilo v0.2.0 · 50SOLS')", "const Text('PixNilo v1.0.0 · 50SOLS')", required=False)
+
 notes = mobile / 'lib/notifications.dart'
 s = notes.read_text(encoding='utf-8')
 s = re.sub(r"const firebaseAppId = String.fromEnvironment\('FIREBASE_APP_ID'\);.*?const firebaseProject = String.fromEnvironment\('FIREBASE_PROJECT_ID'\);\n", '', s, flags=re.S)
