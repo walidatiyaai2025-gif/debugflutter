@@ -1,8 +1,9 @@
-name: Photo Compressor - Debug APK Build
+name: PixNilo - Android Debug APK Build
 on:
   push:
     branches:
       - build/photocompressor-apk-20261130
+      - feat/pixnilo-brand-v0.2.0
     paths:
       - "photo-compressor/**"
       - ".github/workflows/photo-compressor-debug-build.yml"
@@ -51,6 +52,11 @@ jobs:
         run: |
           f=photo-compressor/mobile/android/app/build.gradle.kts
           sed -i '/isMinifyEnabled = false/a\            isShrinkResources = false' "$f"
+      - name: Generate PixNilo app branding and localized resources
+        run: |
+          python3 -m venv /tmp/pixnilo-asset-venv
+          /tmp/pixnilo-asset-venv/bin/pip -q install Pillow==11.3.0
+          /tmp/pixnilo-asset-venv/bin/python photo-compressor/branding/apply_ci_brand.py
       - name: Remove Flutter-generated template test
         run: rm -f photo-compressor/mobile/test/widget_test.dart
       - name: Flutter analyze
@@ -59,6 +65,16 @@ jobs:
       - name: Flutter unit tests
         working-directory: photo-compressor/mobile
         run: flutter test
+      - name: Package inspectable branded Flutter source
+        run: |
+          cd photo-compressor
+          zip -qr ../PixNilo-v0.2.0-Source.zip mobile/lib mobile/test mobile/assets mobile/pubspec.yaml mobile/android/app/src/main branding docs/store_assets -x "*.DS_Store"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PixNilo-v0.2.0-Source
+          path: PixNilo-v0.2.0-Source.zip
+          if-no-files-found: error
+          retention-days: 30
       - name: Produce installable test APK
         working-directory: photo-compressor/mobile
         run: flutter build apk --debug --dart-define=API_BASE_URL=
@@ -68,7 +84,7 @@ jobs:
           sha256sum photo-compressor/mobile/build/app/outputs/flutter-apk/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: PhotoCompressor-v0.1.0-Debug-APK
+          name: PixNilo-v0.2.0-Debug-APK
           path: photo-compressor/mobile/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 30
